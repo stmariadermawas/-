@@ -1,7 +1,7 @@
 let q=Promise.resolve();
 function save(k){$('#st').textContent='جارٍ الحفظ…';
  const o={a:'save',code,confDate:doc.confDate||'',confFather:doc.confFather||''};if(k){o.date=k;o.bits=doc.days[k]}
- q=q.then(()=>api(o)).then(r=>{$('#st').textContent=r.ok?'تم الحفظ ✓':'تعذّر الحفظ'}).catch(()=>{$('#st').textContent='تعذّر الحفظ، تأكد من الاتصال'})}
+ q=q.then(async()=>{let err='';for(let t=0;t<3;t++){try{const r=await api(o);if(r&&r.ok){$('#st').textContent='تم الحفظ ✓';return}err=(r&&r.err)||'?'}catch(e){err='net'}await new Promise(z=>setTimeout(z,900*(t+1)))}$('#st').textContent='تعذّر الحفظ ('+err+') — أعد المحاولة'})}
 const dsave=()=>{clearTimeout(timer);timer=setTimeout(()=>save(),700)};
 function showLogin(msg){$('#app').innerHTML='<div class="card"><div class="row"><label>الكود الخاص بك<input type="text" id="cd" dir="ltr" autocomplete="off"></label><button class="pri" id="li">دخول</button></div><div class="sub">'+esc(msg||'الكود يرسله لك الأب الكاهن')+'</div></div>'}
 function apply(r){reports=r.servants;evals=r.evals||{}}
