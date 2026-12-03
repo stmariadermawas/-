@@ -12,7 +12,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-v],[
 
 
 const API="https://script.google.com/macros/s/AKfycbznFh2PXUOZmrZvhlDSKfaQHfrm9fPSw9yc5HD9ltNmt2lU0l3h-PHscNiiZuEwalI/exec";
-const api=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+const api=o=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(o)}).then(r=>r.json());
 
 const REM={bible:'21:00',mass:[{d:4,t:'21:00'},{d:6,t:'21:00'}]};
 const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
