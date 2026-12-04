@@ -11,7 +11,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-v],[
  else if(t.id==='snd'){chime()}else if(t.id==='hd'){try{localStorage.setItem('dis'+todayKey,'1')}catch(e){}$('#al').innerHTML=''}else if(t.id==='ic'){icsDL()}else if(t.id==='sv'){save()}else if(t.id==='out'){logout()}else if(t.id==='li'){login($('#cd').value.trim())}else if(t.id==='rf'){loadAll()}else if(t.id==='ad'){addServ()}else if(t.id==='wa'){sendWa()}else if(t.id==='rn'){renServ()}else if(t.id==='dl'){delServ()}else if(t.id==='sv-e'){try{await api({a:'eval',code,uid:sel,month,rating,note:$('#note').value}).then(r=>{if(!r.ok)throw 0;evals[sel+'_'+month]={rating,note:$('#note').value}});$('#st').textContent='تم حفظ التقييم ✓'}catch(x){$('#st').textContent='تعذّر حفظ التقييم'}}});
 
 
-const API="https://script.google.com/macros/s/AKfycbznFh2PXUOZmrZvhlDSKfaQHfrm9fPSw9yc5HD9ltNmt2lU0l3h-PHscNiiZuEwalI/exec";
+const API="https://script.google.com/macros/s/AKfycbzMiS9bdV3EMaxzBrgLkR9QlTurmhYaXPQPx6x0N9dQ-4zuSRA_2eAJtGZcbuqXcIc_vA/exec";
 const api=(o,ms)=>{const c=new AbortController(),id=setTimeout(()=>c.abort(),ms||25000);return fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(o),signal:c.signal}).then(r=>r.json()).finally(()=>clearTimeout(id))};
 
 const REM={bible:'21:00',mass:[{d:4,t:'21:00'},{d:6,t:'21:00'}]};
