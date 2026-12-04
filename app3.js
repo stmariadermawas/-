@@ -1,7 +1,20 @@
-let q=Promise.resolve();
-function save(k){$('#st').textContent='جارٍ الحفظ…';
- const o={a:'save',code,confDate:doc.confDate||'',confFather:doc.confFather||''};if(k){o.date=k;o.bits=doc.days[k]}
- q=q.then(async()=>{let err='';for(let t=0;t<5;t++){try{const r=await api(o);if(r&&r.ok){$('#st').textContent='تم الحفظ ✓';return}err=(r&&r.err)||'?'}catch(e){err='net'}await new Promise(z=>setTimeout(z,1000*(t+1)))}$('#st').textContent='تعذّر الحفظ ('+err+') — أعد المحاولة'})}
+let dirty={},flushT=null,saving=false;
+function persist(){try{localStorage.setItem('pend_'+code,JSON.stringify(dirty))}catch(e){}}
+function restorePending(){try{const p=JSON.parse(localStorage.getItem('pend_'+code)||'{}');const ks=Object.keys(p);if(ks.length){ks.forEach(k=>{doc.days[k]=p[k];dirty[k]=p[k]});$('#st').textContent='جارٍ الحفظ…';flushT=setTimeout(flush,500)}}catch(e){}}
+function save(k){if(k)dirty[k]=doc.days[k];persist();$('#st').textContent='جارٍ الحفظ…';clearTimeout(flushT);flushT=setTimeout(flush,1200)}
+async function flush(){
+ if(saving){flushT=setTimeout(flush,800);return}
+ const days=dirty;dirty={};saving=true;let err='';
+ const o={a:'save',code,confDate:doc.confDate||'',confFather:doc.confFather||'',days};
+ for(let t=0;t<4;t++){
+  try{const r=await api(o,25000);if(r&&r.ok){saving=false;persist();
+    if(Object.keys(dirty).length){flushT=setTimeout(flush,300)}else{$('#st').textContent='تم الحفظ ✓'}return}
+   err=(r&&r.err)||'?'}catch(e){err=(e&&e.name==='AbortError')?'timeout':'net'}
+  await new Promise(z=>setTimeout(z,1500*(t+1)))}
+ Object.keys(days).forEach(k=>{if(!(k in dirty))dirty[k]=days[k]});
+ saving=false;persist();
+ $('#st').textContent='تعذّر الحفظ ('+err+') — سأعيد المحاولة تلقائياً';
+ clearTimeout(flushT);flushT=setTimeout(flush,10000)}
 const dsave=()=>{clearTimeout(timer);timer=setTimeout(()=>save(),700)};
 function showLogin(msg){$('#app').innerHTML='<div class="card"><div class="row"><label>الكود الخاص بك<input type="text" id="cd" dir="ltr" autocomplete="off"></label><button class="pri" id="li">دخول</button></div><div class="sub">'+esc(msg||'الكود يرسله لك الأب الكاهن')+'</div></div>'}
 function apply(r){reports=r.servants;evals=r.evals||{}}
@@ -10,7 +23,7 @@ async function login(c){if(!c){showLogin('اكتب الكود');return}
  try{const r=await api({a:'login',code:c});if(!r.ok){showLogin('الكود غير صحيح');return}
   code=c;try{localStorage.setItem('kc',c)}catch(e){}
   admin=r.role==='admin';view=admin?'team':'me';
-  if(admin)apply(r);else{doc=r.me;doc.days=doc.days||{}}
+  if(admin)apply(r);else{doc=r.me;doc.days=doc.days||{};restorePending()}
   render()}catch(e){showLogin('تعذّر الاتصال، حاول مرة أخرى')}}
 async function loadAll(){try{const r=await api({a:'all',code});if(r.ok){apply(r);render();$('#st').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG')}}catch(e){}}
 function logout(){code='';try{localStorage.removeItem('kc')}catch(e){}showLogin()}
