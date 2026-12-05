@@ -85,7 +85,7 @@ function render(){let h=head();
   '<div class="card" id="sum">'+sumHTML(doc,month)+'</div><div class="card"><b>'+mname(month)+'</b> — علّم ما قمت به كل يوم'+grid(doc,month,true)+'</div>'}
  else if(view==='team'){
   const rows=reports.map(r=>({r,s:stats(r,month)})).sort((a,b)=>(a.r.name||'').localeCompare(b.r.name||'','ar'));
-  h+='<div class="card row"><label>إضافة خادم جديد<input type="text" id="nn" placeholder="اسم الخادم"></label><button class="pri" id="ad">إضافة</button><button id="imp">استيراد من النظام القديم</button></div><div class="card"><b>الخدام — '+mname(month)+'</b> ('+ar(rows.length)+')<div class="sc" style="margin-top:8px"><table><thead><tr><th>الخادم</th><th>أيام مسجّلة</th><th>النسبة</th><th>الحالة</th><th>آخر اعتراف</th><th>تقييم الكاهن</th></tr></thead><tbody>'+
+  h+='<div class="card row"><label>إضافة خادم جديد<input type="text" id="nn" placeholder="اسم الخادم"></label><button class="pri" id="ad">إضافة</button><button id="imp">استيراد من النظام القديم</button><button id="impc">استيراد أيام من ملف CSV</button><input type="file" id="csvf" accept=".csv,text/csv" style="display:none"></div><div class="card"><b>الخدام — '+mname(month)+'</b> ('+ar(rows.length)+')<div class="sc" style="margin-top:8px"><table><thead><tr><th>الخادم</th><th>أيام مسجّلة</th><th>النسبة</th><th>الحالة</th><th>آخر اعتراف</th><th>تقييم الكاهن</th></tr></thead><tbody>'+
   (rows.length?rows.map(({r,s})=>{const [t,c]=lbl(s.pct),e=evals[r.id+'_'+month];
    return '<tr class="lnk" data-u="'+esc(r.id)+'"><td>'+esc(r.name||names[r.id]||'بدون اسم')+'</td><td>'+ar(s.rec)+' / '+ar(s.n)+'</td><td class="'+c+'">'+ar(s.pct)+'٪</td><td class="'+c+'">'+t+'</td><td>'+esc(r.confDate?ar(r.confDate):'—')+'</td><td>'+(e?'★'.repeat(e.rating)+'☆'.repeat(5-e.rating):'—')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="msg">لم يسجّل أي خادم بعد. شارك الرابط مع الخدام.</td></tr>')+
   '</tbody></table></div></div>'}
@@ -139,28 +139,40 @@ async function delServ(){const r=reports.find(x=>x.id===sel);if(!r)return;
  try{for(const c of ['months','evals']){const s=await getDocs(query(collection(db,c),where('code','==',sel)));for(const d of s.docs)await deleteDoc(d.ref)}
   await deleteDoc(fdoc(db,'servants',sel));view='team';render();$('#st').textContent='تم حذف الخادم ✓'}catch(e){$('#st').textContent='تعذّر الحذف ('+(e.code||'?')+')'}}
 async function saveEval(){try{await setDoc(fdoc(db,'evals',sel+'_'+month),{code:sel,m:month,rating,note:$('#note').value});$('#st').textContent='تم حفظ التقييم ✓'}catch(e){$('#st').textContent='تعذّر حفظ التقييم ('+(e.code||'?')+')'}}
+async function writeOps(ops,label){for(let i=0;i<ops.length;i+=300){const b=writeBatch(db);ops.slice(i,i+300).forEach(o=>b.set(o[0],o[1]));await b.commit();$('#st').textContent=label+': '+Math.min(i+300,ops.length)+' من '+ops.length}}
 async function importOld(){const pw=prompt('اكتب كلمة المسؤول القديمة (مرة واحدة لنقل البيانات):');if(!pw)return;
  $('#st').textContent='جارٍ قراءة البيانات القديمة…';let r;
- try{r=await(await fetch(OLD_API,{method:'POST',credentials:'omit',body:JSON.stringify({a:'all',code:pw})})).json()}catch(e){$('#st').textContent='تعذّر الاتصال بالنظام القديم';return}
- if(!r||!r.ok){$('#st').textContent='كلمة المسؤول القديمة غير صحيحة';return}
- const ops=[];
- for(const s of r.servants){ops.push([fdoc(db,'servants',s.id),{name:s.name||'',confDate:s.confDate||'',confFather:s.confFather||'',created:Date.now()}]);
-  const by={};for(const d in (s.days||{})){const m=d.slice(0,7),dd=d.slice(8,10);(by[m]=by[m]||{})[dd]=s.days[d]}
-  for(const m in by)ops.push([fdoc(db,'months',s.id+'_'+m),{code:s.id,m,days:by[m],updated:Date.now()}])}
- for(const k in (r.evals||{})){const e=r.evals[k],i=k.lastIndexOf('_');ops.push([fdoc(db,'evals',k),{code:k.slice(0,i),m:k.slice(i+1),rating:e.rating||0,note:e.note||''}])}
- try{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>b.set(o[0],o[1]));await b.commit();$('#st').textContent='تم نقل '+Math.min(i+400,ops.length)+' من '+ops.length}
-  $('#st').textContent='اكتمل النقل ✓ ('+r.servants.length+' خادم، '+ops.length+' سجل)'}catch(e){$('#st').textContent='تعذّر النقل ('+(e.code||'?')+')'}}
+ try{r=await(await fetch(OLD_API,{method:'POST',credentials:'omit',body:JSON.stringify({a:'all',code:pw})})).json()}catch(e){alert('تعذّر الاتصال بالنظام القديم. أعد المحاولة بعد دقيقة.');return}
+ if(!r||!r.ok){alert('كلمة المسؤول القديمة غير صحيحة');return}
+ const sv=r.servants||[],sOps=[],mOps=[],eOps=[];let nD=0;
+ for(const s of sv){sOps.push([fdoc(db,'servants',s.id),{name:s.name||'',confDate:s.confDate||'',confFather:s.confFather||'',created:Date.now()}]);
+  const by={};for(const d in (s.days||{})){nD++;const m=d.slice(0,7),dd=d.slice(8,10);(by[m]=by[m]||{})[dd]=s.days[d]}
+  for(const m in by)mOps.push([fdoc(db,'months',s.id+'_'+m),{code:s.id,m,days:by[m],updated:Date.now()}])}
+ for(const k in (r.evals||{})){const e=r.evals[k],i=k.lastIndexOf('_');eOps.push([fdoc(db,'evals',k),{code:k.slice(0,i),m:k.slice(i+1),rating:e.rating||0,note:e.note||''}])}
+ $('#st').textContent='قرأت: '+sv.length+' خادم، '+nD+' يوم، '+eOps.length+' تقييم';
+ try{await writeOps(sOps,'نقل الخدام');await writeOps(mOps,'نقل الأيام');await writeOps(eOps,'نقل التقييمات');
+  alert('اكتمل النقل ✓\nالخدام: '+sv.length+'\nالأيام: '+nD+'\nسجلات الشهور: '+mOps.length+'\nالتقييمات: '+eOps.length+(nD?'':'\n\nتنبيه: لم تصل أي أيام من النظام القديم. استخدم زر «استيراد أيام من ملف CSV».'))}
+ catch(e){alert('تعذّر النقل ('+(e.code||'?')+')')}}
+async function importCsv(file){const lines=(await file.text()).split(/\r?\n/),by={};let n=0;
+ for(let i=1;i<lines.length;i++){const p=lines[i].split(',').map(x=>x.replace(/^\s*"?|"?\s*$/g,''));const c=p[0],d=p[1];
+  if(!c||!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+  const bits=p.slice(2,12).map(v=>(v==='1'||/^true$/i.test(v))?'1':'0').join('');if(bits.length!==10)continue;
+  const k=d.slice(0,7)+'|'+c;(by[k]=by[k]||{})[d.slice(8,10)]=bits;n++}
+ const ops=Object.keys(by).map(k=>{const q=k.split('|');return[fdoc(db,'months',q[1]+'_'+q[0]),{code:q[1],m:q[0],days:by[k],updated:Date.now()}]});
+ if(!ops.length){alert('لم أجد أي أيام في الملف. تأكد أنه ملف ورقة Days (العمود الأول الكود والثاني التاريخ).');return}
+ try{await writeOps(ops,'نقل الأيام');alert('اكتمل ✓\nالأيام: '+n+'\nسجلات الشهور: '+ops.length)}catch(e){alert('تعذّر النقل ('+(e.code||'?')+')')}}
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='mo'&&t.value){month=t.value;rating=0;if(admin){subMonth();render()}else{loadMonth().then(render)}}
  else if(t.dataset.d){const k=t.dataset.d,b=(doc.days[k]||'0000000000').split('');b[t.dataset.c]=t.checked?'1':'0';doc.days[k]=b.join('');
   $('#sum').innerHTML=sumHTML(doc,month);const f=$('tfoot tr');const s=stats(doc,month);f.innerHTML='<td>المجموع</td>'+s.cols.map(x=>'<td>'+ar(x)+'</td>').join('');saveDay(k)}
- else if(t.id==='f-cd'){doc.confDate=t.value;saveProf()}});
+ else if(t.id==='f-cd'){doc.confDate=t.value;saveProf()}
+ else if(t.id==='csvf'){if(t.files&&t.files[0])importCsv(t.files[0]);t.value=''}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-cf'){doc.confFather=t.value;clearTimeout(timer);timer=setTimeout(saveProf,800)}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-u],[data-s],#sv-e,#sv,#out,#li,#gl,#imp,#ad,#wa,#rn,#dl');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-u],[data-s],#sv-e,#sv,#out,#li,#gl,#imp,#impc,#ad,#wa,#rn,#dl');if(!t)return;
  if(t.dataset.v){view=t.dataset.v;rating=0;render()}
  else if(t.dataset.u){sel=t.dataset.u;view='detail';rating=0;render();scrollTo(0,0)}
  else if(t.dataset.s){rating=+t.dataset.s;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s<=rating))}
- else if(t.id==='sv'){saveProf()}else if(t.id==='out'){logout()}else if(t.id==='li'){login($('#cd').value.trim())}else if(t.id==='gl'){adminLogin()}else if(t.id==='imp'){importOld()}else if(t.id==='ad'){addServ()}else if(t.id==='wa'){sendWa()}else if(t.id==='rn'){renServ()}else if(t.id==='dl'){delServ()}else if(t.id==='sv-e'){saveEval()}});
+ else if(t.id==='sv'){saveProf()}else if(t.id==='out'){logout()}else if(t.id==='li'){login($('#cd').value.trim())}else if(t.id==='gl'){adminLogin()}else if(t.id==='imp'){importOld()}else if(t.id==='impc'){document.getElementById('csvf').click()}else if(t.id==='ad'){addServ()}else if(t.id==='wa'){sendWa()}else if(t.id==='rn'){renServ()}else if(t.id==='dl'){delServ()}else if(t.id==='sv-e'){saveEval()}});
 if(firebaseConfig.apiKey==='PASTE'){$('#app').innerHTML='<div class="msg">لم تُضبط إعدادات Firebase بعد.</div>'}
 else{
  const fapp=initializeApp(firebaseConfig);
