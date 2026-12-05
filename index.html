@@ -101,11 +101,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-v],[
 const API="https://script.google.com/macros/s/AKfycbznFh2PXUOZmrZvhlDSKfaQHfrm9fPSw9yc5HD9ltNmt2lU0l3h-PHscNiiZuEwalI/exec";
 const api=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
 
-const REM={bible:'21:00',mass:[{d:0,t:'07:00'}]};
+const REM={bible:'21:00',mass:[{d:4,t:'21:00'},{d:6,t:'21:00'}]};
 const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function alerts(){const a=[],b=doc.days[todayKey]||'0000000000',d=T.getDay();
  if(b[1]!=='1')a.push('📖 لم تسجّل قراءة الكتاب المقدس اليوم.');
- REM.mass.forEach(x=>{if(x.d===d&&b[2]!=='1')a.push('⛪ اليوم قداس الساعة '+ar(x.t)+' — لا تنسَ حضوره.');else if(x.d===(d+1)%7)a.push('⛪ غداً قداس ('+DN[x.d]+') الساعة '+ar(x.t)+'.')});
+ if(REM.mass.some(x=>x.d===d))a.push('⛪ تذكير بالقداس: استعد لحضور القداس القادم.');
  return a}
 function alertHTML(){const a=alerts();return a.length?'<div class="card" style="border-color:var(--ac)"><b>🔔 تذكير</b>'+a.map(x=>'<div>'+x+'</div>').join('')+'</div>':''}
 function icsDL(){const z=n=>String(n).padStart(2,'0'),S=new Date(),
@@ -114,7 +114,7 @@ function icsDL(){const z=n=>String(n).padStart(2,'0'),S=new Date(),
  ev=(uid,sum,desc,date,time,rule,dur,alarm)=>['BEGIN:VEVENT','UID:'+uid+'@khuddam','DTSTAMP:'+stamp,'DTSTART:'+ds(date)+'T'+time.replace(':','')+'00','DURATION:'+dur,'RRULE:'+rule,'SUMMARY:'+sum,'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+sum,'TRIGGER:'+alarm,'END:VALARM','END:VEVENT'],
  L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//khuddam//AR','CALSCALE:GREGORIAN'];
  L.push(...ev('bible','📖 قراءة الكتاب المقدس','وقت القراءة اليومية',S,REM.bible,'FREQ=DAILY','PT20M','-PT0M'));
- REM.mass.forEach((x,i)=>{const d=new Date(S);d.setDate(d.getDate()+((x.d-d.getDay()+7)%7));L.push(...ev('mass'+i,'⛪ القداس ('+DN[x.d]+')','موعد القداس',d,x.t,'FREQ=WEEKLY;BYDAY='+['SU','MO','TU','WE','TH','FR','SA'][x.d],'PT2H','-PT60M'))});
+ REM.mass.forEach((x,i)=>{const d=new Date(S);d.setDate(d.getDate()+((x.d-d.getDay()+7)%7));L.push(...ev('mass'+i,'⛪ تذكير بالقداس ('+DN[x.d]+')','استعد لحضور القداس القادم',d,x.t,'FREQ=WEEKLY;BYDAY='+['SU','MO','TU','WE','TH','FR','SA'][x.d],'PT15M','-PT0M'))});
  L.push('END:VCALENDAR');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar;charset=utf-8'}));a.download='khuddam-reminders.ics';document.body.appendChild(a);a.click();a.remove();$('#st').textContent='تم تنزيل ملف التذكيرات — افتحه لإضافته إلى التقويم'}
 let q=Promise.resolve();
