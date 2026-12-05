@@ -1,175 +1,28 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>التقرير الروحي للخدام</title>
-<style>
-:root{--bg:#faf6ee;--card:#fff;--tx:#2b2118;--mu:#7a6a58;--ac:#8b1e1e;--bd:#e3d8c4;--ok:#2e7d4f;--hd:#f1e8d6;--wn:#b26a00;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120e;--card:#221b15;--tx:#f1e8d8;--mu:#b5a48c;--ac:#e06c5c;--bd:#3d3228;--ok:#6fcf97;--hd:#2d241c;--wn:#f2b84b;--bad:#ff8a80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#17120e;--card:#221b15;--tx:#f1e8d8;--mu:#b5a48c;--ac:#e06c5c;--bd:#3d3228;--ok:#6fcf97;--hd:#2d241c;--wn:#f2b84b;--bad:#ff8a80;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif}
-.w{max-width:1000px;margin:auto;padding:14px}
-header{text-align:center;padding:10px 0 4px}
-h1{font-size:1.35rem;margin:0;color:var(--ac)}
-.sub{color:var(--mu);font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.row label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mu);flex:1;min-width:150px}
-input,textarea,select,button{font:inherit;color:var(--tx)}
-input[type=text],input[type=password],input[type=date],input[type=month],textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
-button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 14px;cursor:pointer}
-button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.tabs{display:flex;gap:8px;justify-content:center;margin:8px 0}
-.sc{overflow-x:auto;border:1px solid var(--bd);border-radius:10px}
-table{border-collapse:collapse;width:100%;min-width:640px;text-align:center}
-th,td{border:1px solid var(--bd);padding:5px 4px;font-size:.85rem}
-th{background:var(--hd);position:sticky;top:0}
-td:first-child,th:first-child{position:sticky;right:0;background:var(--hd);white-space:nowrap;font-weight:600}
-tr.td td{background:color-mix(in srgb,var(--ac) 10%,transparent)}
-tfoot td{background:var(--hd);font-weight:700}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
-.sum{display:flex;flex-wrap:wrap;gap:10px}
-.chip{flex:1;min-width:120px;border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}
-.chip b{display:block;font-size:1.4rem}
-.bar{height:6px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
-.g{color:var(--ok)}.y{color:var(--wn)}.r{color:var(--bad)}
-.lnk{cursor:pointer}.lnk:hover td{background:var(--hd)}
-.stars button{padding:4px 10px;font-size:1.1rem}
-.msg{text-align:center;color:var(--mu);padding:30px 10px}
-#st{position:sticky;top:0;z-index:5;font-weight:700;color:var(--ok);text-align:center;min-height:1.4em;background:var(--bg);padding:2px}
-@media print{.tabs,button,#st{display:none}}
-</style></head><body><div class="w">
-<header><h1>✝ التقرير الروحي الشهري للخادم</h1><div class="sub">سجّل يومك بالنعمة — وكل شهر تتم المتابعة مع أب الاعتراف</div></header>
-<div id="st"></div><div id="app"><div class="msg">جارٍ التحميل…</div></div></div>
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInAnonymously,signInWithPopup,GoogleAuthProvider,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getFirestore,doc as fdoc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,onSnapshot,getDocs,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-// ===== بيانات مشروع Firebase (تُملأ مرة واحدة) =====
-const firebaseConfig={apiKey:"AIzaSyANp_fxDr7GL3fzrvXJAXFkqc-mDAPtg60",authDomain:"khuddam-aa17e.firebaseapp.com",projectId:"khuddam-aa17e",appId:"1:814028739356:web:3cf88200251a80600ce0d9"};
-const ADMIN_EMAIL="st.mariadermawas@gmail.com";
-// رابط النظام القديم (للاستيراد مرة واحدة فقط)
-const OLD_API="https://script.google.com/macros/s/AKfycbzMiS9bdV3EMaxzBrgLkR9QlTurmhYaXPQPx6x0N9dQ-4zuSRA_2eAJtGZcbuqXcIc_vA/exec";
-// ==================================================
-
-const C=['صلاة أجبية','كتاب مقدس','قداس','تناول','خدمة','افتقاد','اجتماع خدام','اجتماع روحي','صوم','تسبحة'];
-const AD='٠١٢٣٤٥٦٧٨٩',ar=n=>String(n).replace(/\d/g,d=>AD[d]);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pad=n=>String(n).padStart(2,'0');
-const T=new Date(),curM=T.getFullYear()+'-'+pad(T.getMonth()+1),todayKey=curM+'-'+pad(T.getDate());
-const $=s=>document.querySelector(s);
-let code='',user,uid,admin=false,month=curM,view='me',sel=null,doc={days:{}},reports=[],evals={},rating=0,timer,names={};
-const dim=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
-const counted=m=>m<curM?dim(m):m>curM?0:T.getDate();
-const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const mname=m=>MN[+m.slice(5)-1]+' '+ar(m.slice(0,4));
-function stats(d,m){const cols=Array(10).fill(0);let tot=0,rec=0;
- for(let i=1;i<=dim(m);i++){const b=d?.days?.[m+'-'+pad(i)];if(!b)continue;let any=0;
-  for(let c=0;c<10;c++)if(b[c]==='1'){cols[c]++;tot++;any=1}rec+=any}
- const n=counted(m),pct=n?Math.round(tot/(n*10)*100):0;return{cols,tot,rec,n,pct}}
-const lbl=p=>p>=80?['ممتاز','g']:p>=60?['جيد جداً','g']:p>=40?['جيد','y']:['يحتاج متابعة','r'];
-function grid(d,m,edit){let h='<div class="sc"><table><thead><tr><th>اليوم</th>'+C.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
- for(let i=1;i<=dim(m);i++){const k=m+'-'+pad(i),b=d?.days?.[k]||'0000000000',fut=k>todayKey;
-  h+='<tr class="'+(k===todayKey?'td':'')+'"><td>'+ar(i)+' / '+ar(m.slice(5))+'</td>';
-  for(let c=0;c<10;c++)h+='<td><input type="checkbox" data-d="'+k+'" data-c="'+c+'" '+(b[c]==='1'?'checked ':'')+((edit&&!fut)?'':'disabled')+'></td>';
-  h+='</tr>'}
- const s=stats(d,m);return h+'</tbody><tfoot><tr><td>المجموع</td>'+s.cols.map(x=>'<td>'+ar(x)+'</td>').join('')+'</tr></tfoot></table></div>'}
-function sumHTML(d,m){const s=stats(d,m),[t,c]=lbl(s.pct);
- return '<div class="sum"><div class="chip"><b class="'+c+'">'+ar(s.pct)+'٪</b>نسبة الانتظام</div><div class="chip"><b class="'+c+'">'+t+'</b>الحالة</div><div class="chip"><b>'+ar(s.rec)+' / '+ar(s.n)+'</b>أيام مسجّلة</div><div class="chip"><b>'+ar(s.tot)+'</b>إجمالي الممارسات</div></div>'}
-function head(){return '<div class="card row"><label>الشهر<input type="month" id="mo" value="'+month+'"></label>'+
- '<button id="out">خروج</button></div>'+(admin?'<div class="tabs"><button data-v="team" class="'+(view!=='me'?'on':'')+'">متابعة الخدام</button></div>':'')}
-function render(){let h=head();
- if(view==='me'){
-  h+='<div class="card row"><label>اسم الخادم<input type="text" id="f-name" readonly value="'+esc(doc.name)+'"></label><label>آخر اعتراف<input type="date" id="f-cd" value="'+esc(doc.confDate)+'"></label><label>أب الاعتراف<input type="text" id="f-cf" value="'+esc(doc.confFather)+'"></label><button class="pri" id="sv">حفظ</button></div>'+
-  '<div class="card" id="sum">'+sumHTML(doc,month)+'</div><div class="card"><b>'+mname(month)+'</b> — علّم ما قمت به كل يوم'+grid(doc,month,true)+'</div>'}
- else if(view==='team'){
-  const rows=reports.map(r=>({r,s:stats(r,month)})).sort((a,b)=>(a.r.name||'').localeCompare(b.r.name||'','ar'));
-  h+='<div class="card row"><label>إضافة خادم جديد<input type="text" id="nn" placeholder="اسم الخادم"></label><button class="pri" id="ad">إضافة</button><button id="imp">استيراد من النظام القديم</button></div><div class="card"><b>الخدام — '+mname(month)+'</b> ('+ar(rows.length)+')<div class="sc" style="margin-top:8px"><table><thead><tr><th>الخادم</th><th>أيام مسجّلة</th><th>النسبة</th><th>الحالة</th><th>آخر اعتراف</th><th>تقييم الكاهن</th></tr></thead><tbody>'+
-  (rows.length?rows.map(({r,s})=>{const [t,c]=lbl(s.pct),e=evals[r.id+'_'+month];
-   return '<tr class="lnk" data-u="'+esc(r.id)+'"><td>'+esc(r.name||names[r.id]||'بدون اسم')+'</td><td>'+ar(s.rec)+' / '+ar(s.n)+'</td><td class="'+c+'">'+ar(s.pct)+'٪</td><td class="'+c+'">'+t+'</td><td>'+esc(r.confDate?ar(r.confDate):'—')+'</td><td>'+(e?'★'.repeat(e.rating)+'☆'.repeat(5-e.rating):'—')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="msg">لم يسجّل أي خادم بعد. شارك الرابط مع الخدام.</td></tr>')+
-  '</tbody></table></div></div>'}
- else{const r=reports.find(x=>x.id===sel)||{days:{}},s=stats(r,month),e=evals[sel+'_'+month]||{};rating=rating||e.rating||0;
-  h+='<div class="card"><button data-v="team">← رجوع للقائمة</button> <b>'+esc(r.name||'خادم')+'</b> — '+mname(month)+
-  ' <button id="wa">إرسال الكود واتساب</button> <button id="rn">تعديل الاسم</button> <button id="dl">حذف الخادم</button><div class="sub">الكود: '+esc(r.id)+'</div><div class="sub">آخر اعتراف: '+esc(r.confDate?ar(r.confDate):'—')+' • أب الاعتراف: '+esc(r.confFather||'—')+'</div></div><div class="card">'+sumHTML(r,month)+'</div>'+
-  '<div class="card"><b>نسبة كل بند</b><div class="sum" style="margin-top:8px">'+C.map((c,i)=>{const p=s.n?Math.round(s.cols[i]/s.n*100):0;return '<div class="chip">'+c+'<b>'+ar(p)+'٪</b><div class="bar"><i style="width:'+p+'%"></i></div></div>'}).join('')+'</div></div>'+
-  '<div class="card">'+grid(r,month,false)+'</div><div class="card"><b>التقييم الروحي لشهر '+mname(month)+'</b><div class="stars" style="margin:8px 0">'+[1,2,3,4,5].map(n=>'<button data-s="'+n+'" class="'+(rating>=n?'on':'')+'">★</button>').join(' ')+'</div><textarea id="note" rows="4" style="width:100%" placeholder="ملاحظات الكاهن وخطة المتابعة (تظهر لك فقط)">'+esc(e.note)+'</textarea><p><button class="pri" id="sv-e">حفظ التقييم</button></p></div>'}
- $('#app').innerHTML=h}
-
-const CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-let db,auth,srv=[],mdocs={},unsubs=[],mUnsub=null,pend=0,busy=false;
-const stopSubs=()=>{unsubs.forEach(f=>f());unsubs=[];if(mUnsub){mUnsub();mUnsub=null}};
-function showLogin(msg){$('#app').innerHTML='<div class="card"><div class="row"><label>الكود الخاص بك<input type="text" id="cd" dir="ltr" autocomplete="off"></label><button class="pri" id="li">دخول</button></div><div class="sub">'+esc(msg||'الكود يرسله لك الأب الكاهن')+'</div></div><div class="card"><button id="gl">دخول المسؤول (حساب Google)</button></div>'}
-async function loadMonth(){doc.days={};try{const s=await getDoc(fdoc(db,'months',code+'_'+month));if(s.exists()){const d=s.data().days||{};for(const dd in d)doc.days[month+'-'+dd]=d[dd]}}catch(e){$('#st').textContent='تعذّر تحميل الشهر ('+(e.code||'?')+')'}}
-async function loginServant(c){
- try{if(!auth.currentUser)await signInAnonymously(auth);
-  const s=await getDoc(fdoc(db,'servants',c));
-  if(!s.exists()){try{localStorage.removeItem('kc')}catch(e){}showLogin('الكود غير صحيح');return}
-  code=c;try{localStorage.setItem('kc',c)}catch(e){}
-  admin=false;view='me';doc=Object.assign({},s.data(),{days:{}});await loadMonth();render()}
- catch(e){showLogin('تعذّر الاتصال ('+(e.code||'net')+')')}}
-async function login(c){if(!c){showLogin('اكتب الكود');return}
- busy=true;$('#app').innerHTML='<div class="msg">جارٍ الدخول…</div>';
- try{await loginServant(c)}finally{busy=false}}
-async function adminLogin(){busy=true;try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){showLogin('تعذّر دخول المسؤول ('+(e.code||'?')+')')}finally{busy=false}}
-function logout(){if(admin){stopSubs();signOut(auth);admin=false}code='';try{localStorage.removeItem('kc')}catch(e){}showLogin()}
-function saveDay(k){const dd=k.slice(8,10);pend++;$('#st').textContent='جارٍ الحفظ…';
- setDoc(fdoc(db,'months',code+'_'+month),{code,m:month,days:{[dd]:doc.days[k]},updated:Date.now()},{merge:true})
- .then(()=>{pend--;if(!pend)$('#st').textContent='تم الحفظ ✓'}).catch(e=>{pend--;$('#st').textContent='تعذّر الحفظ ('+(e.code||'?')+')'})}
-function saveProf(){if(admin||!code)return;$('#st').textContent='جارٍ الحفظ…';
- updateDoc(fdoc(db,'servants',code),{confDate:doc.confDate||'',confFather:doc.confFather||''})
- .then(()=>{$('#st').textContent='تم الحفظ ✓'}).catch(e=>{$('#st').textContent='تعذّر الحفظ ('+(e.code||'?')+')'})}
-// ---- المسؤول ----
-function rebuild(){reports=srv.map(s=>{const days={},md=mdocs[s.id]||{};for(const dd in md)days[month+'-'+dd]=md[dd];return{id:s.id,name:s.name,confDate:s.confDate,confFather:s.confFather,days}});if(view==='team')render()}
-function subMonth(){if(mUnsub)mUnsub();mdocs={};
- mUnsub=onSnapshot(query(collection(db,'months'),where('m','==',month)),s=>{mdocs={};s.docs.forEach(d=>{const x=d.data();mdocs[x.code]=x.days||{}});rebuild()},e=>{$('#st').textContent='تعذّر القراءة ('+(e.code||'?')+')'})}
-function startAdmin(){admin=true;view='team';stopSubs();
- unsubs.push(onSnapshot(collection(db,'servants'),s=>{srv=s.docs.map(d=>Object.assign({id:d.id},d.data()));rebuild()},e=>{$('#st').textContent='تعذّر القراءة ('+(e.code||'?')+')'}));
- unsubs.push(onSnapshot(collection(db,'evals'),s=>{evals={};s.docs.forEach(d=>evals[d.id]=d.data());if(view==='team')render()}));
- subMonth();render()}
-async function addServ(){const n=$('#nn').value.trim();if(!n)return;let c;
- do{c='';for(let k=0;k<6;k++)c+=CH[Math.floor(Math.random()*CH.length)]}while(srv.some(s=>s.id===c));
- try{await setDoc(fdoc(db,'servants',c),{name:n,confDate:'',confFather:'',created:Date.now()});$('#st').textContent='تمت الإضافة — كود '+n+': '+c}catch(e){$('#st').textContent='تعذّرت الإضافة ('+(e.code||'?')+')'}}
-function sendWa(){const r=reports.find(x=>x.id===sel);if(!r)return;
- window.open('https://wa.me/?text='+encodeURIComponent('سلام ونعمة '+r.name+'،\nرابط التقرير الروحي: '+location.href.split('#')[0].split('?')[0]+'\nالكود الخاص بك: '+r.id),'_blank')}
-async function renServ(){const r=reports.find(x=>x.id===sel);if(!r)return;const n=prompt('الاسم الجديد للخادم:',r.name||'');if(!n||!n.trim())return;
- try{await updateDoc(fdoc(db,'servants',sel),{name:n.trim()});$('#st').textContent='تم تعديل الاسم ✓'}catch(e){$('#st').textContent='تعذّر التعديل ('+(e.code||'?')+')'}}
-async function delServ(){const r=reports.find(x=>x.id===sel);if(!r)return;
- if(!confirm('سيتم حذف الخادم '+(r.name||'')+' وكل تقاريره وتقييماته نهائياً. هل أنت متأكد؟'))return;
- try{for(const c of ['months','evals']){const s=await getDocs(query(collection(db,c),where('code','==',sel)));for(const d of s.docs)await deleteDoc(d.ref)}
-  await deleteDoc(fdoc(db,'servants',sel));view='team';render();$('#st').textContent='تم حذف الخادم ✓'}catch(e){$('#st').textContent='تعذّر الحذف ('+(e.code||'?')+')'}}
-async function saveEval(){try{await setDoc(fdoc(db,'evals',sel+'_'+month),{code:sel,m:month,rating,note:$('#note').value});$('#st').textContent='تم حفظ التقييم ✓'}catch(e){$('#st').textContent='تعذّر حفظ التقييم ('+(e.code||'?')+')'}}
-async function importOld(){const pw=prompt('اكتب كلمة المسؤول القديمة (مرة واحدة لنقل البيانات):');if(!pw)return;
- $('#st').textContent='جارٍ قراءة البيانات القديمة…';let r;
- try{r=await(await fetch(OLD_API,{method:'POST',credentials:'omit',body:JSON.stringify({a:'all',code:pw})})).json()}catch(e){$('#st').textContent='تعذّر الاتصال بالنظام القديم';return}
- if(!r||!r.ok){$('#st').textContent='كلمة المسؤول القديمة غير صحيحة';return}
- const ops=[];
- for(const s of r.servants){ops.push([fdoc(db,'servants',s.id),{name:s.name||'',confDate:s.confDate||'',confFather:s.confFather||'',created:Date.now()}]);
-  const by={};for(const d in (s.days||{})){const m=d.slice(0,7),dd=d.slice(8,10);(by[m]=by[m]||{})[dd]=s.days[d]}
-  for(const m in by)ops.push([fdoc(db,'months',s.id+'_'+m),{code:s.id,m,days:by[m],updated:Date.now()}])}
- for(const k in (r.evals||{})){const e=r.evals[k],i=k.lastIndexOf('_');ops.push([fdoc(db,'evals',k),{code:k.slice(0,i),m:k.slice(i+1),rating:e.rating||0,note:e.note||''}])}
- try{for(let i=0;i<ops.length;i+=400){const b=writeBatch(db);ops.slice(i,i+400).forEach(o=>b.set(o[0],o[1]));await b.commit();$('#st').textContent='تم نقل '+Math.min(i+400,ops.length)+' من '+ops.length}
-  $('#st').textContent='اكتمل النقل ✓ ('+r.servants.length+' خادم، '+ops.length+' سجل)'}catch(e){$('#st').textContent='تعذّر النقل ('+(e.code||'?')+')'}}
-document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='mo'&&t.value){month=t.value;rating=0;if(admin){subMonth();render()}else{loadMonth().then(render)}}
- else if(t.dataset.d){const k=t.dataset.d,b=(doc.days[k]||'0000000000').split('');b[t.dataset.c]=t.checked?'1':'0';doc.days[k]=b.join('');
-  $('#sum').innerHTML=sumHTML(doc,month);const f=$('tfoot tr');const s=stats(doc,month);f.innerHTML='<td>المجموع</td>'+s.cols.map(x=>'<td>'+ar(x)+'</td>').join('');saveDay(k)}
- else if(t.id==='f-cd'){doc.confDate=t.value;saveProf()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='f-cf'){doc.confFather=t.value;clearTimeout(timer);timer=setTimeout(saveProf,800)}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-v],[data-u],[data-s],#sv-e,#sv,#out,#li,#gl,#imp,#ad,#wa,#rn,#dl');if(!t)return;
- if(t.dataset.v){view=t.dataset.v;rating=0;render()}
- else if(t.dataset.u){sel=t.dataset.u;view='detail';rating=0;render();scrollTo(0,0)}
- else if(t.dataset.s){rating=+t.dataset.s;document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s<=rating))}
- else if(t.id==='sv'){saveProf()}else if(t.id==='out'){logout()}else if(t.id==='li'){login($('#cd').value.trim())}else if(t.id==='gl'){adminLogin()}else if(t.id==='imp'){importOld()}else if(t.id==='ad'){addServ()}else if(t.id==='wa'){sendWa()}else if(t.id==='rn'){renServ()}else if(t.id==='dl'){delServ()}else if(t.id==='sv-e'){saveEval()}});
-if(firebaseConfig.apiKey==='PASTE'){$('#app').innerHTML='<div class="msg">لم تُضبط إعدادات Firebase بعد.</div>'}
-else{
- const fapp=initializeApp(firebaseConfig);
- try{db=initializeFirestore(fapp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=getFirestore(fapp)}
- auth=getAuth(fapp);
- onAuthStateChanged(auth,async u=>{
-  if(busy)return;
-  let c='';try{c=localStorage.getItem('kc')||''}catch(e){}
-  if(!u){if(c){try{await signInAnonymously(auth)}catch(e){showLogin('تعذّر الاتصال ('+(e.code||'net')+')')}}else showLogin();return}
-  if(!u.isAnonymous){if((u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase())startAdmin();else{await signOut(auth);showLogin('هذا الحساب ليس حساب المسؤول')}return}
-  if(c&&!code)loginServant(c);else if(!c&&!code)showLogin()})}
-</script></body></html>
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'st.mariadermawas@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /servants/{code} {
+      allow get: if signedIn();
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confDate', 'confFather']));
+    }
+    match /months/{id} {
+      allow get: if signedIn();
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() || (signedIn()
+        && request.resource.data.keys().hasOnly(['code', 'm', 'days', 'updated'])
+        && id == request.resource.data.code + '_' + request.resource.data.m
+        && exists(/databases/$(database)/documents/servants/$(request.resource.data.code)));
+    }
+    match /evals/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
